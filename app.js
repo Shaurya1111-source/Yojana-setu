@@ -1634,6 +1634,12 @@
                 <span>Copy Link</span>
               </button>
             </div>
+            ${s.sourceUrl ? `
+              <div class="mt-2 flex items-center justify-between text-[11px] text-emerald-800/80">
+                <span>Source: <a href="${s.sourceUrl}" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-950 font-medium">${s.sourceUrl}</a></span>
+                ${s.lastSyncedAt ? `<span class="text-slate-500">Synced: ${new Date(s.lastSyncedAt).toLocaleDateString()}</span>` : ""}
+              </div>
+            ` : ""}
           </div>
 
           <!-- Modal Bottom Actions -->

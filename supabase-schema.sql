@@ -23,6 +23,8 @@ CREATE TABLE schemes (
     benefit_amount JSONB NOT NULL,
     official_url TEXT NOT NULL,
     portal_name TEXT NOT NULL,
+    source_url TEXT,
+    last_synced_at TIMESTAMPTZ,
     tags JSONB NOT NULL DEFAULT '[]'::jsonb,
     eligibility JSONB NOT NULL,
     criteria_descriptions JSONB NOT NULL,

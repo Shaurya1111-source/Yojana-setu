@@ -56,6 +56,8 @@
       benefitAmount: row.benefit_amount || row.benefitAmount,
       officialUrl: row.official_url || row.officialUrl,
       portalName: row.portal_name || row.portalName,
+      sourceUrl: row.source_url || row.sourceUrl || "",
+      lastSyncedAt: row.last_synced_at || row.lastSyncedAt || "",
       tags: row.tags || [],
       eligibility: row.eligibility || {},
       criteriaDescriptions: row.criteria_descriptions || row.criteriaDescriptions || {},

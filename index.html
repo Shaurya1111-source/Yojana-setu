@@ -124,8 +124,19 @@
           </button>
         </nav>
 
-        <!-- Right Side: Supabase Status & Language Switcher -->
-        <div class="flex items-center gap-2.5">
+        <!-- Right Side: Live Sync, Supabase Status & Language Switcher -->
+        <div class="flex items-center gap-2">
+          <!-- Live Government Schemes Sync Button -->
+          <button id="live-sync-btn" onclick="syncLiveSchemes()" title="Fetch latest schemes from official government sources" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition-all cursor-pointer disabled:opacity-60">
+            <svg id="live-sync-icon" class="w-3.5 h-3.5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span id="live-sync-text" class="hidden sm:inline">Sync Live</span>
+          </button>
+
           <!-- Supabase Cloud DB Status Button -->
           <button id="supabase-status-pill" onclick="openSupabaseModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-200 transition-all cursor-pointer">
             <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -155,6 +166,14 @@
 
   <!-- Main Content Body (with pb-28 for mobile bottom navigation clearance) -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-28 md:pb-10">
+
+    <!-- Live Government Schemes Sync Status / Loading / Fallback Banner -->
+    <div id="live-sync-banner" class="hidden">
+      <div id="live-sync-banner-text" class="flex-1"></div>
+      <button type="button" onclick="dismissLiveSyncBanner()" aria-label="Dismiss status" class="p-1 rounded-lg hover:bg-black/5 text-current/70 hover:text-current transition-colors shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
 
     <!-- TAB 1: QUESTIONNAIRE / WIZARD (Creative 2-Column Dashboard) -->
     <section id="tab-section-wizard">
@@ -486,6 +505,7 @@
   <script src="schemes-data.js"></script>
   <script src="translations.js"></script>
   <script src="supabase-client.js"></script>
+  <script src="live-schemes-loader.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
