@@ -423,15 +423,25 @@
     if (titleEl) titleEl.textContent = dashState.lang === "hi" ? current.hiLabel : current.label;
     if (subEl) subEl.textContent = current.subtitle;
 
-    const btnEn = document.getElementById("lang-en");
-    const btnHi = document.getElementById("lang-hi");
-    if (btnEn && btnHi) {
-      btnEn.className = dashState.lang === "en"
-        ? "px-2.5 py-1 rounded-lg text-emerald-800 bg-white shadow-xs font-black transition-all"
-        : "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all";
-      btnHi.className = dashState.lang === "hi"
-        ? "px-2.5 py-1 rounded-lg text-emerald-800 bg-white shadow-xs font-black transition-all"
-        : "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+    const langs = window.LANGUAGE_OPTIONS || [
+      { code: "en", native: "English", name: "English" },
+      { code: "hi", native: "हिन्दी", name: "Hindi" }
+    ];
+    const currentLangObj = langs.find((l) => l.code === dashState.lang) || langs[0];
+    const curLangEl = document.getElementById("lang-current-label");
+    if (curLangEl) curLangEl.textContent = currentLangObj.native;
+
+    const langMenuEl = document.getElementById("lang-menu");
+    if (langMenuEl) {
+      langMenuEl.innerHTML = langs.map((l) => {
+        const active = l.code === dashState.lang;
+        return `
+          <button type="button" onclick="setDashLang('${l.code}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all text-left ${active ? "bg-emerald-800 text-white font-bold" : "text-slate-800 hover:bg-white/80 font-medium"}">
+            <span>${l.native} <span class="${active ? "text-emerald-200" : "text-slate-400"} text-[10px] ml-1">${l.name !== l.native ? l.name : ""}</span></span>
+            ${active ? `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+          </button>
+        `;
+      }).join("");
     }
   }
 
@@ -854,9 +864,28 @@
     renderView();
   };
 
+  window.toggleDashLangMenu = function (event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById("lang-menu");
+    const btn = document.getElementById("lang-dropdown-btn");
+    if (!menu) return;
+    const isHidden = menu.classList.toggle("hidden");
+    if (btn) btn.setAttribute("aria-expanded", String(!isHidden));
+  };
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("lang-dropdown-wrap");
+    const menu = document.getElementById("lang-menu");
+    if (wrap && menu && !wrap.contains(e.target)) {
+      menu.classList.add("hidden");
+    }
+  });
+
   window.setDashLang = function (lang) {
     dashState.lang = lang;
     localStorage.setItem(STORAGE_KEYS.LANG, lang);
+    const menu = document.getElementById("lang-menu");
+    if (menu) menu.classList.add("hidden");
     renderView();
   };
 

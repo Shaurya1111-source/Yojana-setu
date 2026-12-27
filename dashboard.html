@@ -34,7 +34,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <style>
     .sidebar-collapsed .sidebar-lbl { display: none; }
     .sidebar-collapsed { width: 4.5rem !important; }
@@ -122,10 +122,16 @@
             <span id="live-sync-text" class="hidden sm:inline">Sync Live</span>
           </button>
 
-          <!-- Language Toggle -->
-          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-            <button id="lang-en" onclick="setDashLang('en')" class="px-2.5 py-1 rounded-lg text-emerald-800 bg-white shadow-xs font-black transition-all">English</button>
-            <button id="lang-hi" onclick="setDashLang('hi')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all">हिन्दी</button>
+          <!-- Regional Language Dropdown Menu -->
+          <div class="relative" id="lang-dropdown-wrap">
+            <button id="lang-dropdown-btn" type="button" onclick="toggleDashLangMenu(event)" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-slate-800 text-xs font-bold hover:bg-white/90 transition-all cursor-pointer" aria-haspopup="listbox" aria-expanded="false">
+              <svg class="w-3.5 h-3.5 text-emerald-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span id="lang-current-label">English</span>
+              <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="lang-menu" class="hidden absolute right-0 mt-2 w-48 rounded-2xl liquid-glass p-1.5 shadow-xl z-50 border border-white/90">
+              <!-- Populated by dashboard.js -->
+            </div>
           </div>
 
           <!-- Account Pill -->
