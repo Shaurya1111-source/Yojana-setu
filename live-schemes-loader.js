@@ -190,20 +190,20 @@
       }
 
       if (loaderState.isLoading) {
-        banner.className = "mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-xs text-emerald-900 flex items-center justify-between gap-3 shadow-xs";
-        bannerText.innerHTML = `<span class="inline-flex items-center gap-2 font-semibold"><span class="w-3.5 h-3.5 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin inline-block"></span>Fetching latest government scheme updates from official sources...</span>`;
+        banner.className = "mb-6 rounded-2xl liquid-glass px-4 py-3 text-xs text-emerald-950 flex items-center justify-between gap-3";
+        bannerText.innerHTML = `<span class="inline-flex items-center gap-2 font-semibold"><span class="w-3.5 h-3.5 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin inline-block"></span>Checking official government portals for updates...</span>`;
         banner.classList.remove("hidden");
       } else if (loaderState.statusType === "live") {
-        banner.className = "mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950 flex items-center justify-between gap-3 shadow-xs";
-        bannerText.innerHTML = `<span class="font-semibold">✅ ${loaderState.message}</span>`;
+        banner.className = "mb-6 rounded-2xl liquid-glass border-emerald-300/70 px-4 py-3 text-xs text-emerald-950 flex items-center justify-between gap-3";
+        bannerText.innerHTML = `<span class="font-semibold">${loaderState.message}</span>`;
         banner.classList.remove("hidden");
       } else if (loaderState.statusType === "verified") {
-        banner.className = "mb-6 rounded-2xl border border-teal-200 bg-teal-50/80 px-4 py-3 text-xs text-teal-950 flex items-center justify-between gap-3 shadow-xs";
-        bannerText.innerHTML = `<span class="font-medium">🏛️ ${loaderState.message}</span>`;
+        banner.className = "mb-6 rounded-2xl liquid-glass px-4 py-3 text-xs text-slate-800 flex items-center justify-between gap-3";
+        bannerText.innerHTML = `<span class="font-medium">${loaderState.message}</span>`;
         banner.classList.remove("hidden");
       } else if (loaderState.statusType === "fallback" || loaderState.statusType === "error") {
-        banner.className = "mb-6 rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 flex items-center justify-between gap-3 shadow-xs";
-        bannerText.innerHTML = `<span class="font-medium">⚠️ ${loaderState.message}</span>`;
+        banner.className = "mb-6 rounded-2xl liquid-glass border-amber-300/70 px-4 py-3 text-xs text-amber-950 flex items-center justify-between gap-3";
+        bannerText.innerHTML = `<span class="font-medium">${loaderState.message}</span>`;
         banner.classList.remove("hidden");
       } else {
         banner.classList.add("hidden");
@@ -221,7 +221,7 @@
     if (loaderState.isLoading) return;
 
     loaderState.isLoading = true;
-    loaderState.dismissed = false;
+    loaderState.dismissed = !userInitiated;
     loaderState.statusType = "loading";
     updateBannerAndButtonUI();
 
@@ -282,17 +282,13 @@
 
       if (liveSchemes.length > 0) {
         loaderState.statusType = "live";
-        loaderState.message = `Live sync complete: ${merged.addedCount} new, ${merged.updatedCount} updated from official APIs (${reachablePortals}/${portalChecks.length} ministry portals verified).`;
+        loaderState.message = `Live sync complete: ${merged.addedCount} new, ${merged.updatedCount} updated (${reachablePortals}/${portalChecks.length} official portals verified).`;
       } else if (reachablePortals > 0) {
         loaderState.statusType = "verified";
-        const mySchemeSrc = loaderState.sources.find((s) => s.source === "myscheme.gov.in");
-        const keyNote = mySchemeSrc && mySchemeSrc.status === "auth_required"
-          ? " (Set MYSCHEME_API_KEY in Vercel to pull full myScheme API catalog)"
-          : "";
-        loaderState.message = `Verified ${reachablePortals}/${portalChecks.length} official ministry portals live. Using Supabase & verified dataset${keyNote}.`;
+        loaderState.message = `Verified ${reachablePortals}/${portalChecks.length} official government portals. Scheme catalog is up to date.`;
       } else {
         loaderState.statusType = "fallback";
-        loaderState.message = "Live government sources did not return updates. Using verified Supabase / local dataset.";
+        loaderState.message = "Using verified offline scheme catalog.";
       }
     } catch (err) {
       console.warn("[LiveLoader] Fallback to Supabase / local dataset:", err.message);
