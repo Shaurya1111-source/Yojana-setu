@@ -5,7 +5,7 @@
 [![Stack](https://img.shields.io/badge/Stack-HTML5%20%7C%20TailwindCSS%20%7C%20Vanilla%20JS-047857?style=flat-square)](#)
 [![Database](https://img.shields.io/badge/Database-Supabase%20(PostgreSQL)-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](#)
 [![Security](https://img.shields.io/badge/Security-Row%20Level%20Security%20(RLS)-blue?style=flat-square)](#)
-[![Language](https://img.shields.io/badge/Bilingual-English%20%7C%20%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-amber?style=flat-square)](#)
+[![Language](https://img.shields.io/badge/Languages-8%20Indian%20Languages-amber?style=flat-square)](#)
 
 > **"Bridging the Information Gap: Helping Every Indian Discover & Claim the Government Welfare Benefits They Deserve."**
 
@@ -53,9 +53,20 @@ The fundamental bottleneck is **information asymmetry**:
 - Integrated print stylesheet transforms the digital checklist into an official physical A4 paper dossier.
 - Formatted specifically for citizens to hand carry to CSC kiosks, Panchayat secretariats, or bank branches.
 
-### 6. Bilingual Native Localization (English & हिन्दी)
-- Instant 1-click language toggle between English and Hindi.
-- Translates everything: wizard questions, scheme titles, descriptions, criteria chips, and document requirements.
+### 6. Multilingual Support (8 Indian Languages)
+- Clean dropdown language selector supporting **English**, **हिन्दी (Hindi)**, **मराठी (Marathi)**, **ಕನ್ನಡ (Kannada)**, **తెలుగు (Telugu)**, **தமிழ் (Tamil)**, **മലയാളം (Malayalam)**, and **ਪੰਜਾਬੀ (Punjabi)**.
+- Translates navigation, wizard questions, scheme categories, and action controls with persistent `localStorage` state.
+
+### 7. Custom Citizen Dashboard (`dashboard.html`)
+- **Overview**: Real-time KPIs for eligible schemes, saved bookmarks, document readiness %, and tracked applications.
+- **Citizen Profile**: Edit personal, domicile, occupation, income, and special circumstance details synced with the wizard.
+- **Saved Schemes & Documentation Progress**: Track required certificates, mark ready documents, and export/print an A4 dossier.
+- **Application Tracker**: Track per-scheme status (`Interested`, `Preparing Docs`, `Ready to Apply`, `Submitted`, `Approved`, `Rejected`) and notes.
+- **Cloud Account (Optional)**: Sign in with Supabase Email Auth to sync across devices, or use seamlessly in Guest Mode.
+
+### 8. Live Government Schemes Loader (`api/live-schemes.js`)
+- Vercel serverless endpoint that verifies official `.gov.in` ministry portals and optionally syncs structured scheme updates from `api.myscheme.gov.in` and `api.data.gov.in` using server-side environment variables (zero keys exposed in frontend code).
+- Safely deduplicates and merges updates without overwriting existing translations or eligibility rules, with automatic offline fallback.
 
 ---
 
@@ -90,20 +101,22 @@ The database is built on **Supabase PostgreSQL** with Row Level Security (RLS) e
 
 | Table | Purpose | Key Columns |
 | :--- | :--- | :--- |
-| `schemes` | Catalog of 30+ government welfare schemes | `id` (PK), `name` (JSONB), `category`, `benefit_amount` (JSONB), `eligibility` (JSONB), `documents` (JSONB), `official_url` |
+| `schemes` | Catalog of 30+ government welfare schemes | `id` (PK), `name` (JSONB), `category`, `benefit_amount` (JSONB), `eligibility` (JSONB), `documents` (JSONB), `official_url`, `source_url`, `last_synced_at` |
 | `document_registry` | Directory of official certificates & guidelines | `doc_key` (PK), `name` (JSONB), `description` (JSONB), `where_to_get` (JSONB) |
-| `saved_schemes` | Bookmarks saved by users / sessions | `id` (UUID), `user_id`, `session_id`, `scheme_id` (FK) |
-| `user_checklists` | Document readiness tracking | `id` (UUID), `user_id`, `session_id`, `doc_key`, `is_ready` |
+| `saved_schemes` | Bookmarks saved by users | `id` (UUID), `user_id` (FK), `scheme_id` (FK) |
+| `user_checklists` | Document readiness tracking | `id` (UUID), `user_id` (FK), `doc_key`, `is_ready` |
+| `user_profiles` | Citizen profile JSON synced per user | `user_id` (PK, FK), `profile` (JSONB), `updated_at` |
+| `application_tracking` | Per-scheme application status & notes | `id` (UUID), `user_id` (FK), `scheme_id`, `status`, `note` |
 
 ---
 
-## 🎨 Civic Design System
+## 🎨 Civic Liquid Glass Design System
 
-Unlike generic templates, YojanaSetu adheres to authentic **human-centered civic design standards** (modeled after *GOV.UK*, *DigiLocker*, and *India.gov.in*):
-- **Civic Color Palette**: Sovereign Emerald (`#065F46`), National Saffron/Amber (`#D97706`), Warm Paper Background (`#FBFBFA`).
+Unlike generic templates, YojanaSetu combines **human-centered Indian civic design standards** with a crisp **Liquid Glass** surface system:
+- **Liquid Glass Surfaces**: Translucent frosted cards and floating navigation (`backdrop-filter: blur(24px) saturate(190%)`) with specular inner highlights over a subtle civic ambient backdrop.
+- **Civic Color Palette**: Sovereign Emerald (`#065F46`), National Saffron/Amber (`#D97706`), and high-contrast slate typography.
 - **Clean Vector Iconography**: Bespoke 1.75px stroke SVG icons for intuitive visual recognition.
-- **Micro-Interactions**: Subtle status indicators, animated matching pills, and responsive touch-first navigation.
-- **Accessibility**: High-contrast typography and screen-reader friendly semantic markup.
+- **Accessibility & Mobile-First**: Keyboard focus rings, `prefers-reduced-motion` support, and a native-style mobile bottom navigation bar.
 
 ---
 
@@ -124,14 +137,21 @@ Unlike generic templates, YojanaSetu adheres to authentic **human-centered civic
 
 ```
 yojana-setu/
-├── index.html           # Main Single Page Application (SPA) entry point
-├── style.css            # Bespoke civic design tokens & @media print styles
-├── app.js               # State management, eligibility matching logic & UI renders
-├── schemes-data.js      # Built-in offline database of 30 welfare schemes
-├── translations.js      # Bilingual English & Hindi translation dictionaries
-├── supabase-client.js   # Supabase client integration layer & data mapper
-├── supabase-schema.sql  # Complete PostgreSQL DDL, RLS security & seed script
-└── README.md            # Project documentation & presentation guide
+├── index.html                        # Main Single Page Application (SPA) entry point
+├── dashboard.html                    # Custom Citizen Dashboard UI
+├── style.css                         # Liquid Glass design system & @media print styles
+├── app.js                            # State management, eligibility matching & UI renders
+├── dashboard.js                      # Dashboard overview, profile, tracker & Supabase Auth
+├── schemes-data.js                   # Built-in offline database of 30 welfare schemes
+├── translations.js                   # 8-language regional translation dictionary
+├── supabase-client.js                # Supabase client integration layer & data mapper
+├── live-schemes-loader.js            # Frontend live sync loader & safe merge engine
+├── api/
+│   └── live-schemes.js               # Vercel serverless endpoint for official govt sources
+├── supabase-schema.sql               # Base PostgreSQL DDL, RLS security & 30-scheme seed
+├── supabase-dashboard-migration.sql  # Dashboard tables & per-user RLS hardening migration
+├── .github/workflows/keep-alive.yml  # Scheduled Supabase keep-alive GitHub Action
+└── README.md                         # Project documentation & setup guide
 ```
 
 ---
@@ -155,9 +175,8 @@ Because YojanaSetu has **zero build dependencies**, you can run it instantly wit
      Visit `http://localhost:8000`.
 
 3. **(Optional) Connect to Supabase**:
-   - Run `supabase-schema.sql` in your Supabase SQL Editor.
-   - Click **Connect Cloud DB** in the top navigation bar of YojanaSetu.
-   - Enter your **Project URL** and **anon public key**.
+   - Run `supabase-schema.sql` in your Supabase SQL Editor, followed by `supabase-dashboard-migration.sql`.
+   - Enable Email Auth under **Authentication > Providers > Email** for cross-device Dashboard sign-in.
 
 ---
 
