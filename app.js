@@ -10,7 +10,8 @@
     activeTab: "wizard", // 'wizard', 'results', 'all', 'checklist', 'saved'
     wizardStep: 1,
     totalSteps: 5,
-    userProfile: {
+    userProfile: Object.assign({
+      name: "",
       age: 24,
       gender: "all",
       state: "All India (Central)",
@@ -20,7 +21,7 @@
       category: "obc",
       hasBpl: false,
       conditions: []
-    },
+    }, JSON.parse(localStorage.getItem("yojana_user_profile") || "{}")),
     filterCategory: "all",
     searchQuery: "",
     sortBy: "match",
@@ -481,6 +482,7 @@
   // BPL toggle in Step 4
   window.toggleBpl = function () {
     state.userProfile.hasBpl = !state.userProfile.hasBpl;
+    localStorage.setItem("yojana_user_profile", JSON.stringify(state.userProfile));
     renderWizardStep();
   };
 
@@ -1045,6 +1047,7 @@
   // Update profile fields
   window.updateProfileField = function (field, value) {
     state.userProfile[field] = value;
+    localStorage.setItem("yojana_user_profile", JSON.stringify(state.userProfile));
     renderWizardStep();
   };
 
@@ -1056,6 +1059,7 @@
     } else {
       list.push(condId);
     }
+    localStorage.setItem("yojana_user_profile", JSON.stringify(state.userProfile));
     renderWizardStep();
   };
 

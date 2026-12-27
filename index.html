@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YojanaSetu | Government Scheme Eligibility Finder</title>
   <meta name="description" content="Official civic welfare eligibility finder for Indian central and state government schemes, scholarships, pensions, and subsidies.">
@@ -9,7 +10,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Supabase JS Client (v2) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -122,6 +123,10 @@
             <span>Saved</span>
             <span id="bookmark-counter" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">0</span>
           </button>
+          <a href="dashboard.html" class="px-3.5 py-2.5 rounded-xl text-xs md:text-sm font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span>My Dashboard</span>
+          </a>
         </nav>
 
         <!-- Right Side: Live Sync, Supabase Status & Language Switcher -->
@@ -137,12 +142,6 @@
             <span id="live-sync-text" class="hidden sm:inline">Sync Live</span>
           </button>
 
-          <!-- Supabase Cloud DB Status Button -->
-          <button id="supabase-status-pill" onclick="openSupabaseModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-200 transition-all cursor-pointer">
-            <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-            <span id="supabase-status-text">Connect Cloud DB</span>
-          </button>
-
           <!-- Language Switcher -->
           <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
             <button id="lang-en" onclick="switchLanguage('en')" class="px-2.5 py-1 rounded-lg text-emerald-800 bg-white shadow-xs font-black transition-all">
@@ -153,9 +152,9 @@
             </button>
           </div>
 
-          <button onclick="switchTab('checklist')" class="md:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          </button>
+          <a href="dashboard.html" class="md:hidden p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100" title="My Dashboard">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          </a>
         </div>
 
       </div>
@@ -502,6 +501,7 @@
   </div>
 
   <!-- Core Scripts -->
+  <script src="security-guard.js"></script>
   <script src="schemes-data.js"></script>
   <script src="translations.js"></script>
   <script src="supabase-client.js"></script>

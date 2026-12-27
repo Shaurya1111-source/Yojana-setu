@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard | YojanaSetu</title>
+  <meta name="description" content="Citizen profile, saved government welfare schemes, documentation progress, and application tracking.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            },
+            amber: {
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .sidebar-collapsed .sidebar-lbl { display: none; }
+    .sidebar-collapsed { width: 4.5rem !important; }
+    #dash-sidebar { transition: transform 0.2s ease, width 0.2s ease; }
+    :focus-visible { outline: 2px solid #059669; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 flex flex-col antialiased">
+
+  <!-- National Tri-Color Accent Ribbon -->
+  <div class="tiranga-strip"></div>
+
+  <!-- Official Civic Identity Bar -->
+  <div class="bg-slate-900 text-slate-300 text-xs py-1.5 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="font-bold text-white tracking-wide">भारत सरकार • Government of India</span>
+        <span class="text-slate-400 hidden md:inline">| Citizen Welfare Dashboard</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] text-slate-400 font-medium">
+        <span>Zero Middleman Guarantee</span>
+        <span class="hidden sm:inline">•</span>
+        <span class="text-amber-400 font-bold">Helpline: 14555</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Backdrop -->
+  <div id="dash-backdrop" onclick="closeDashMenu()" class="hidden fixed inset-0 z-30 bg-slate-900/50 md:hidden"></div>
+
+  <div class="flex flex-1 min-h-0">
+
+    <!-- Sidebar -->
+    <aside id="dash-sidebar" class="fixed md:sticky top-0 z-40 h-screen md:h-[calc(100vh-36px)] w-64 shrink-0 -translate-x-full md:translate-x-0 bg-emerald-950 text-emerald-50 flex flex-col p-3 border-r border-emerald-900 overflow-y-auto">
+      <div class="flex items-center justify-between px-2 py-3 border-b border-emerald-800/60">
+        <a href="index.html" class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-800 flex items-center justify-center border border-emerald-700/60 shrink-0">
+            <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="M12 14v4"/></svg>
+          </div>
+          <div class="sidebar-lbl">
+            <span class="font-black text-base tracking-tight block leading-none">YojanaSetu</span>
+            <span class="text-[10px] text-emerald-300 uppercase tracking-wider font-bold">Citizen Portal</span>
+          </div>
+        </a>
+        <button onclick="toggleSidebarCollapse()" class="hidden md:flex p-1.5 rounded-lg hover:bg-emerald-800 text-emerald-200" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+        </button>
+        <button onclick="closeDashMenu()" class="md:hidden p-1.5 rounded-lg hover:bg-emerald-800 text-emerald-200" aria-label="Close menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <nav id="dash-nav" class="flex flex-col gap-1.5 mt-4 flex-1" aria-label="Dashboard Navigation">
+        <!-- Rendered by dashboard.js -->
+      </nav>
+
+      <div class="pt-3 border-t border-emerald-800/60 space-y-1">
+        <a href="index.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-100 hover:bg-emerald-800/80 transition-colors">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          <span class="sidebar-lbl">Back to Eligibility Finder</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center gap-3">
+        <button onclick="openDashMenu()" class="md:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200" aria-label="Open menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <div>
+          <h1 id="dash-page-title" class="font-black text-lg text-slate-900 leading-tight">Citizen Overview</h1>
+          <p id="dash-page-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Manage your profile, saved schemes, and documentation checklist</p>
+        </div>
+
+        <div class="ml-auto flex items-center gap-2">
+          <!-- Live Sync Button -->
+          <button id="live-sync-btn" onclick="syncLiveSchemes()" title="Fetch latest schemes from official government sources" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition-all cursor-pointer disabled:opacity-60">
+            <svg id="live-sync-icon" class="w-3.5 h-3.5 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span id="live-sync-text" class="hidden sm:inline">Sync Live</span>
+          </button>
+
+          <!-- Language Toggle -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+            <button id="lang-en" onclick="setDashLang('en')" class="px-2.5 py-1 rounded-lg text-emerald-800 bg-white shadow-xs font-black transition-all">English</button>
+            <button id="lang-hi" onclick="setDashLang('hi')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition-all">हिन्दी</button>
+          </div>
+
+          <!-- Account Pill -->
+          <button id="dash-account-pill" onclick="switchDashSection('account')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-200 transition-all max-w-[10rem] truncate">
+            <span id="dash-account-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="dash-account-label" class="truncate">Guest Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Sync Status Banner -->
+      <div id="live-sync-banner" class="hidden mx-4 sm:mx-6 mt-4">
+        <div id="live-sync-banner-text" class="flex-1"></div>
+        <button type="button" onclick="dismissLiveSyncBanner()" aria-label="Dismiss status" class="p-1 rounded-lg hover:bg-black/5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Main View Area -->
+      <main id="dash-view" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto" aria-live="polite">
+        <!-- Dynamic Dashboard Section Rendered Here -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="dash-toast" role="status" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl"></div>
+
+  <!-- Core Scripts -->
+  <script src="schemes-data.js"></script>
+  <script src="translations.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="live-schemes-loader.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
