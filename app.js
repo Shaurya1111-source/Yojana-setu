@@ -1680,10 +1680,11 @@
     ["wizard", "results", "all", "checklist", "saved"].forEach((tab) => {
       const btn = document.getElementById(`nav-btn-${tab}`);
       if (btn) {
+        const savedFlex = tab === "saved" ? " inline-flex items-center gap-1.5" : "";
         if (state.activeTab === tab) {
-          btn.className = "nav-link active px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-emerald-800 text-white shadow-sm transition-all";
+          btn.className = `nav-link active whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-800 text-white shadow-sm transition-all${savedFlex}`;
         } else {
-          btn.className = "nav-link px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-200/70 transition-all";
+          btn.className = `nav-link whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-white/75 transition-all${savedFlex}`;
         }
       }
 
@@ -1699,8 +1700,8 @@
 
     const btnEn = document.getElementById("lang-en");
     const btnHi = document.getElementById("lang-hi");
-    if (btnEn) btnEn.className = state.lang === "en" ? "font-bold text-emerald-800 bg-emerald-50 px-2 py-1 rounded" : "text-slate-500 hover:text-slate-800 px-2 py-1";
-    if (btnHi) btnHi.className = state.lang === "hi" ? "font-bold text-emerald-800 bg-emerald-50 px-2 py-1 rounded" : "text-slate-500 hover:text-slate-800 px-2 py-1";
+    if (btnEn) btnEn.className = state.lang === "en" ? "px-2.5 py-1 rounded-full text-emerald-800 bg-white shadow-xs font-black transition-all" : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-all";
+    if (btnHi) btnHi.className = state.lang === "hi" ? "px-2.5 py-1 rounded-full text-emerald-800 bg-white shadow-xs font-black transition-all" : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-all";
 
     ["wizard", "results", "all", "checklist", "saved"].forEach((tab) => {
       const container = document.getElementById(`tab-section-${tab}`);
