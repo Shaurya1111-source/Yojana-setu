@@ -512,10 +512,29 @@
     renderChecklistTab();
   };
 
-  // Language switcher
+  // Language switcher & dropdown menu
+  window.toggleLangMenu = function (event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById("lang-menu");
+    const btn = document.getElementById("lang-dropdown-btn");
+    if (!menu) return;
+    const isHidden = menu.classList.toggle("hidden");
+    if (btn) btn.setAttribute("aria-expanded", String(!isHidden));
+  };
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("lang-dropdown-wrap");
+    const menu = document.getElementById("lang-menu");
+    if (wrap && menu && !wrap.contains(e.target)) {
+      menu.classList.add("hidden");
+    }
+  });
+
   window.switchLanguage = function (newLang) {
     state.lang = newLang;
     localStorage.setItem("yojana_lang", newLang);
+    const menu = document.getElementById("lang-menu");
+    if (menu) menu.classList.add("hidden");
     renderApp();
   };
 
@@ -1677,9 +1696,19 @@
     if (elTitle) elTitle.textContent = t("appTitle");
     if (elSubTitle) elSubTitle.textContent = t("appSubTitle");
 
+    const tabLabels = {
+      wizard: t("navWizard"),
+      results: t("navQualified"),
+      checklist: t("navChecklistShort"),
+      all: t("navAllSchemes")
+    };
+
     ["wizard", "results", "all", "checklist", "saved"].forEach((tab) => {
       const btn = document.getElementById(`nav-btn-${tab}`);
       if (btn) {
+        if (tab !== "saved" && tabLabels[tab]) {
+          btn.textContent = tabLabels[tab];
+        }
         const savedFlex = tab === "saved" ? " inline-flex items-center gap-1.5" : "";
         if (state.activeTab === tab) {
           btn.className = `nav-link active whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-800 text-white shadow-sm transition-all${savedFlex}`;
@@ -1698,10 +1727,32 @@
       }
     });
 
-    const btnEn = document.getElementById("lang-en");
-    const btnHi = document.getElementById("lang-hi");
-    if (btnEn) btnEn.className = state.lang === "en" ? "px-2.5 py-1 rounded-full text-emerald-800 bg-white shadow-xs font-black transition-all" : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-all";
-    if (btnHi) btnHi.className = state.lang === "hi" ? "px-2.5 py-1 rounded-full text-emerald-800 bg-white shadow-xs font-black transition-all" : "px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-all";
+    const savedLbl = document.getElementById("nav-btn-saved-label");
+    if (savedLbl) savedLbl.textContent = t("navBookmarked");
+    const dashLbl = document.getElementById("nav-dashboard-label");
+    if (dashLbl) dashLbl.textContent = t("navDashboard");
+
+    // Populate & sync regional language dropdown
+    const langs = window.LANGUAGE_OPTIONS || [
+      { code: "en", native: "English", name: "English" },
+      { code: "hi", native: "हिन्दी", name: "Hindi" }
+    ];
+    const currentLangObj = langs.find((l) => l.code === state.lang) || langs[0];
+    const curLangEl = document.getElementById("lang-current-label");
+    if (curLangEl) curLangEl.textContent = currentLangObj.native;
+
+    const langMenuEl = document.getElementById("lang-menu");
+    if (langMenuEl) {
+      langMenuEl.innerHTML = langs.map((l) => {
+        const active = l.code === state.lang;
+        return `
+          <button type="button" onclick="switchLanguage('${l.code}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all text-left ${active ? "bg-emerald-800 text-white font-bold" : "text-slate-800 hover:bg-white/80 font-medium"}">
+            <span>${l.native} <span class="${active ? "text-emerald-200" : "text-slate-400"} text-[10px] ml-1">${l.name !== l.native ? l.name : ""}</span></span>
+            ${active ? `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+          </button>
+        `;
+      }).join("");
+    }
 
     ["wizard", "results", "all", "checklist", "saved"].forEach((tab) => {
       const container = document.getElementById(`tab-section-${tab}`);
